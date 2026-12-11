@@ -44,7 +44,7 @@ button[aria-pressed=true]{background:var(--ink);color:#fff}
   <p id="hint">Click a room to step inside. Drag to orbit, scroll to zoom.</p>
 </div>
 <div id="list" role="menu" aria-label="Rooms"></div>
-<div id="lift" aria-label="Eye height"><button id="up" aria-label="Rise">↑</button><span id="hv">1.6 m</span><button id="dn" aria-label="Lower">↓</button></div>
+<div id="lift" aria-label="Eye height"><button id="up" aria-label="Rise" title="Rise (E)">↑</button><span id="hv">1.6 m</span><button id="dn" aria-label="Lower" title="Lower (Q)">↓</button></div>
 <div id="bar"><button id="ov" aria-pressed="true">Overview</button><button id="rb" aria-expanded="false">Rooms</button></div>
 <canvas id="map" width="340" height="318" aria-label="Floor map. Click to go there."></canvas>
 <script>/* three.js r128, MIT License, https://threejs.org */
@@ -179,7 +179,7 @@ const lift=document.getElementById('lift'),hv=document.getElementById('hv');let 
 for(const [id,d] of [['up',1],['dn',-1]]){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{liftDir=d;b.setPointerCapture(e.pointerId);});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{liftDir=0;});}
 function setH(h){P.h=Math.max(HMIN,Math.min(HMAX,h));}
 const ovb=document.getElementById('ov'),rb=document.getElementById('rb'),list=document.getElementById('list');
-function setMode(m){mode=m;lift.classList.toggle('on',m==='walk');ovb.setAttribute('aria-pressed',m==='over');hint.textContent=m==='over'?(coarse?'Tap a room to step inside. Drag to orbit, pinch to zoom, two fingers to pan.':'Click a room to step inside. Drag to orbit, scroll to zoom, right-drag to pan.'):(coarse?'Drag to look around. Tap the floor to walk. Use ↑ ↓ to rise or lower.':'Drag to look around. Click the floor to walk. Scroll or ↑ ↓ to rise or lower.');}
+function setMode(m){mode=m;lift.classList.toggle('on',m==='walk');ovb.setAttribute('aria-pressed',m==='over');hint.textContent=m==='over'?(coarse?'Tap a room to step inside. Drag to orbit, pinch to zoom, two fingers to pan.':'Click a room to step inside. Drag to orbit, scroll to zoom, right-drag to pan.'):(coarse?'Drag to look around. Tap the floor to walk. Use the side buttons to rise or lower.':'Drag to look around. Click the floor to walk. Scroll or Q / E to rise or lower. Esc for overview.');}
 function toOverview(){const o=overviewPose();hover=null;setMode('over');closeList();animate(o.pos,o.q,1.6);}
 ovb.addEventListener('click',()=>{if(mode==='over'){resetO();}toOverview();});
 function closeList(){list.classList.remove('open');rb.setAttribute('aria-expanded','false');}
