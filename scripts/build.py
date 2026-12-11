@@ -22,8 +22,14 @@ curv=[LineString(c).buffer(8,cap_style=2,join_style=2) for c in CURVES]
 walls=unary_union([box(*r) for r in R if keep(r)]+curv).simplify(3)
 ohd=unary_union([box(3825,625,3847,1290),box(3062,2020,3082,2330),box(5688,955,5708,1190)])
 walls=walls.difference(ohd.buffer(1))
+# v3 (2026-12-11): Jaime asked to remove the MAD Offices block (SW, incl. the unnamed 'Green Room').
+# Keep the restrooms just south of Storage; close the cut with a boundary wall.
+OFF=box(2150,3005,3664,4520).difference(box(3090,2990,3664,3335))
+walls=walls.difference(OFF)
+CLOSE=[box(2200,2995,3104,3009),box(3090,2995,3104,3336),box(3090,3322,3680,3336),box(3664,3322,3680,4470)]
+walls=unary_union([walls]+CLOSE).simplify(3)
 import pickle; pickle.dump((walls,ohd),open('walls_px.pkl','wb'))
-floor=Polygon([(2200,395),(6550,395),(6550,2620),(6640,2620),(6640,3010),(5180,3010),(5180,4470),(2200,4470)])
+floor=Polygon([(2200,395),(6550,395),(6550,2620),(6640,2620),(6640,3010),(5180,3010),(5180,4470),(2200,4470)]).difference(box(2150,3009,3672,4520).difference(box(3090,2990,3672,3329)))
 court=box(5180,3010,6640,4470)
 def tf(g):  # px -> meters, x east, z south
     from shapely import affinity
@@ -63,7 +69,7 @@ rooms=[("Core","Theater Sound Gallery",2600,900,"33' x 44'"),("Bad Space Gallery
 ("Cyc Wall","Cyc Wall",5100,620,None),("Woodshop","Fabrication Shop",6100,1150,None),("Departure Gallery","Main Gallery",5100,1700,"36'/73' x 66'/103'"),("Rain Room","Rain Drops Gallery",4130,2050,"10'/16' x 30'/34'"),
 ("Stairs","(locked stair in Rain Drops)",3950,2470,None),("MAD Labs","MAD Labs",2600,2150,"33'/37' x 59'"),("JR Gallery","MAD Labs Gallery",3390,2350,"27' x 56'"),("Storage","(south end of MAD Labs Gallery)",3390,2880,None),
 ("Hallway","Hallway Gallery (no name on new key)",4150,2900,None),("Women's","Existing Women's",3170,3100,None),
-("Men's","Existing Men's",3380,3250,None),("Green Room","Green Room (no name on new key)",3330,3550,None),("MAD Offices",None,2420,3600,None),("Stone Gallery","NFT Gallery",4200,3400,"26' x 53'"),("DC Room","DC Room",4800,3600,"26' x 23'"),("Kitchen","Break Room",6080,2300,None),
+("Men's","Existing Men's",3380,3250,None),("Stone Gallery","NFT Gallery",4200,3400,"26' x 53'"),("DC Room","DC Room",4800,3600,"26' x 23'"),("Kitchen","Break Room",6080,2300,None),
 ("Men's Bath","Men's Bath #1",6000,2500,None),("Women's Bath","Women's Bath #1",6000,2950,None),("Stair (North)","Stair (North)",3700,480,None),("Control Room",None,3430,530,None),("Control Room",None,2990,1420,None),("Stair (East)","Stair (East)",6440,1800,None),("Existing Elevator","Existing Elevator",3400,1450,None),("MAD Yard","Courtyard",5900,4300,"56' x 56'")]
 json.dump({"units":"meters","axes":"x east, y up, z south","wall_height_m":round(H,3),"wall_height_note":"3.5 m ceiling height confirmed by Jaime, applied everywhere",
  "room_names_source":"MAD_Arts_Dania_Room_Name_Key.pdf (left drawing)","rooms":[{"name":n,"old_name":o,"x":round((x-OX)*S,2),"z":round((y-OY)*S,2),"plan_dims":d} for n,o,x,y,d in rooms]},open('dania_f1_rooms.json','w'),indent=1)

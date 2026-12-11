@@ -24,6 +24,7 @@ button{font:600 15px Archivo,system-ui,sans-serif;min-height:44px;padding:0 18px
 button:hover{background:#ecebe6}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button[aria-pressed=true]{background:var(--ink);color:#fff}
+#bar [data-v][aria-pressed=true]{background:#e8e5de;color:var(--ink)}
 #list{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);width:min(600px,calc(100vw - 32px));background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px;display:none;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:2px;max-height:56vh;overflow-y:auto}
 #list.open{display:grid}
 #list h3{grid-column:1/-1;font-size:12px;font-weight:400;color:var(--mute);margin:8px 12px 2px}
@@ -33,7 +34,7 @@ button[aria-pressed=true]{background:var(--ink);color:#fff}
 #lift.on{display:flex}#lift button{width:44px;padding:0;font-size:18px;font-weight:400}#lift span{font-size:12px;color:var(--mute);padding:2px 0}
 #map{position:fixed;right:24px;bottom:24px;width:170px;height:auto;cursor:pointer;opacity:.95}
 #map.off{display:none}
-@media (max-width:700px){#lift{right:12px}#head{top:16px;left:18px}#map{display:none}#bar{bottom:16px}#list{bottom:78px}button{padding:0 12px;font-size:14px}}
+@media (max-width:700px){#lift{right:12px}#head{top:16px;left:18px}#map{display:none}#bar{bottom:16px}#list{bottom:78px}button{padding:0 9px;font-size:13px}#bar i{margin:8px 1px}}
 </style>
 </head>
 <body>
@@ -45,7 +46,7 @@ button[aria-pressed=true]{background:var(--ink);color:#fff}
 </div>
 <div id="list" role="menu" aria-label="Rooms"></div>
 <div id="lift" aria-label="Eye height"><button id="up" aria-label="Rise" title="Rise (E)">↑</button><span id="hv">1.6 m</span><button id="dn" aria-label="Lower" title="Lower (Q)">↓</button></div>
-<div id="bar"><button data-v="0">Floor 1</button><button data-v="1">Floor 2</button><button data-v="iso">Both</button><i></i><button id="rb" aria-expanded="false">Rooms</button></div>
+<div id="bar"><button id="ov">Overview</button><i></i><button data-v="0">Floor 1</button><button data-v="1">Floor 2</button><button data-v="iso">Both</button><i></i><button id="rb" aria-expanded="false">Rooms</button></div>
 <canvas id="map" width="340" height="318" aria-label="Floor map. Click to go there."></canvas>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -126,11 +127,11 @@ function buildText(F){for(const t of F.texts){F.group.remove(t.m);t.m.geometry.d
 const CEIL1='Ceiling 3.5 m  ·  11 ft 6 in';
 const FL=DATA.floors;
 Object.assign(FL[0],{name:'Floor 1',elev:0,H:3.5,
-  size:{'Departure Gallery':1.4,'Core':1.4,'MAD Yard':1.6,'Woodshop':1.1,'MAD Labs':1.1,'Welcome Center':0.85,'Bad Space Gallery':0.72,'Cyc Wall':0.9,'Rain Room':0.62,'JR Gallery':0.8,'Stone Gallery':0.8,'DC Room':0.9,'Hallway':0.7,'Kitchen':0.6,'Green Room':0.55,'MAD Offices':0.6,'Storage':0.45,"Men's Bath":0.35,"Women's Bath":0.35},
+  size:{'Departure Gallery':1.4,'Core':1.4,'MAD Yard':1.6,'Woodshop':1.1,'MAD Labs':1.1,'Welcome Center':0.85,'Bad Space Gallery':0.72,'Cyc Wall':0.9,'Rain Room':0.62,'JR Gallery':0.8,'Stone Gallery':0.8,'DC Room':0.9,'Hallway':0.7,'Kitchen':0.6,'Storage':0.45,"Men's Bath":0.35,"Women's Bath":0.35},
   dims:{'Core':'10.1 × 13.4 m  ·  33 × 44 ft','Bad Space Gallery':'9.4 × 10 m  ·  31 × 33 ft','Welcome Center':'10.3 × 11.2 m  ·  34 × 37 ft','Departure Gallery':'22.2 × 31.3 m  ·  73 × 103 ft','Rain Room':'4.8 × 10.3 m  ·  16 × 34 ft','MAD Labs':'11.2 × 18 m  ·  37 × 59 ft','Stone Gallery':'7.9 × 16.1 m  ·  26 × 53 ft','DC Room':'7.9 × 7 m  ·  26 × 23 ft','MAD Yard':'17.1 × 17.1 m  ·  56 × 56 ft'},
   minor:new Set(['Stair (North)','Stair (East)','Existing Elevator','Stairs','Control Room',"Men's","Women's","Men's Bath","Women's Bath",'Storage']),
   ceil:r=>r.n==='MAD Yard'?'':CEIL1,
-  order:['Welcome Center','Departure Gallery','Bad Space Gallery','Core','Rain Room','JR Gallery','Stone Gallery','DC Room','MAD Labs','Cyc Wall','Woodshop','Kitchen','Green Room','MAD Offices','Hallway','MAD Yard'],
+  order:['Welcome Center','Departure Gallery','Bad Space Gallery','Core','Rain Room','JR Gallery','Stone Gallery','DC Room','MAD Labs','Cyc Wall','Woodshop','Kitchen','Hallway','MAD Yard'],
   view:{'Cyc Wall':{x:36.36,z:9.2,yaw:0,pitch:-0.14}}});
 for(const r of FL[0].rooms)if(r.n==='Existing Elevator')r.n='Elevator';
 FL[0].minor.add('Elevator');
@@ -186,6 +187,7 @@ const lift=document.getElementById('lift'),hv=document.getElementById('hv');let 
 for(const [id,d] of [['up',1],['dn',-1]]){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{liftDir=d;b.setPointerCapture(e.pointerId);});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{liftDir=0;});}
 function setH(h){P.h=Math.max(0.3,Math.min(FLR().H-0.15,h));}
 function setMode(m){mode=m;lift.classList.toggle('on',m==='walk');mapc.classList.toggle('off',m==='iso');
+  ovb.setAttribute('aria-pressed',m!=='walk');
   views.forEach(b=>b.setAttribute('aria-pressed',m==='iso'?b.dataset.v==='iso':(b.dataset.v===String(cur))));
   brand.textContent='MAD Arts Dania'+(m==='iso'?'':' · '+FLR().name);
   hint.textContent=m==='walk'?(coarse?'Drag to look around. Tap the floor to walk. Use the side buttons to rise or lower.':'Drag to look around. Click the floor to walk. Scroll or Q / E to rise or lower. Esc for overview.')
@@ -193,6 +195,8 @@ function setMode(m){mode=m;lift.classList.toggle('on',m==='walk');mapc.classList
   buildList();}
 function toOverview(i,reset){const same=mode==='over'&&i===cur;mode='over';setFloor(i);FL.forEach(F=>F.group.position.y=F.elev);if(reset||!same)resetO();setMode('over');closeList();hover=null;const o=overviewPose();animate(o.pos,o.q,1.4);}
 function toIso(){mode='iso';FL.forEach(F=>F.group.visible=true);resetIso();setMode('iso');closeList();hover=null;const o=overviewPose();animate(o.pos,o.q,1.6);}
+const ovb=document.getElementById('ov');
+ovb.addEventListener('click',()=>{if(mode==='iso'){resetIso();const o=overviewPose();animate(o.pos,o.q,1.2);}else toOverview(cur,mode==='over');});
 views.forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;if(v==='iso')toIso();else toOverview(+v,mode==='over'&&+v===cur);}));
 function closeList(){list.classList.remove('open');rb.setAttribute('aria-expanded','false');}
 rb.addEventListener('click',()=>{const o=!list.classList.contains('open');list.classList.toggle('open',o);rb.setAttribute('aria-expanded',o);});

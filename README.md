@@ -2,7 +2,7 @@
 
 A 3D model and a walkable web viewer of MAD Arts Dania. Floor 1 was traced from the dimensioned exhibit plan (sheet MK2a, 1/8" = 1'-0"). Floor 2 was traced from the right-hand drawing of the room name key.
 
-Open `index.html` in any browser. It's a single file that works offline. The menu at the bottom switches between Floor 1, Floor 2 and Both, an exploded view with both floors stacked. Start in the overview and click a room to step inside. In the overview, drag to orbit, scroll to zoom and right-drag to pan. Inside a room, drag to look around and click the floor to walk there. Scroll, Q / E or the side buttons raise and lower your eye height, and Esc returns to the overview.
+Open `index.html` in any browser. It's a single file that works offline. The menu at the bottom has Overview, which returns to the overview from anywhere, and switches between Floor 1, Floor 2 and Both, an exploded view with both floors stacked. Start in the overview and click a room to step inside. In the overview, drag to orbit, scroll to zoom and right-drag to pan. Inside a room, drag to look around and click the floor to walk there. Scroll, Q / E or the side buttons raise and lower your eye height, and Esc returns to the overview.
 
 ## Contents
 
@@ -29,7 +29,8 @@ Open `index.html` in any browser. It's a single file that works offline. The men
 
 ## Known limits
 
-- The walls were traced automatically from the hatched wall bands on the plan. A few fixtures got extruded as wall, and two small curved office walls are missing.
+- The walls were traced automatically from the hatched wall bands on the plan. A few fixtures got extruded as wall.
+- The MAD Offices block in the southwest of floor 1 (including the unnamed room the old sheet called Green Room) is left out on purpose. A plain wall closes the cut.
 - The sheet cuts off the south and west edges of the building, so the model stops there too.
 - Room outlines and the dimensions of rooms without a size on the plan are approximate.
 - The radii of the cyc cove (1 m floor cove, 1.6 m corners) are assumed.

@@ -326,56 +326,6 @@
    "plan_dims": null
   },
   {
-   "name": "Green Room",
-   "old_name": "Green Room (no name on new key)",
-   "x": 14.387,
-   "z": 38.405,
-   "plan_dims": null,
-   "outline_xz": [
-    [
-     11.095,
-     35.784
-    ],
-    [
-     17.678,
-     35.784
-    ],
-    [
-     17.678,
-     41.026
-    ],
-    [
-     11.095,
-     41.026
-    ]
-   ]
-  },
-  {
-   "name": "MAD Offices",
-   "old_name": null,
-   "x": 2.713,
-   "z": 39.075,
-   "plan_dims": null,
-   "outline_xz": [
-    [
-     0.183,
-     37.125
-    ],
-    [
-     5.243,
-     37.125
-    ],
-    [
-     5.243,
-     41.026
-    ],
-    [
-     0.183,
-     41.026
-    ]
-   ]
-  },
-  {
    "name": "Stone Gallery",
    "old_name": "NFT Gallery",
    "x": 23.043,
