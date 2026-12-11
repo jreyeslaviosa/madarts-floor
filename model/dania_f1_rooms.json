@@ -1,0 +1,564 @@
+{
+ "units": "meters",
+ "axes": "x east, y up, z south",
+ "wall_height_m": 3.5,
+ "wall_height_note": "3.5 m ceiling height confirmed by Jaime, applied everywhere",
+ "room_names_source": "MAD_Arts_Dania_Room_Name_Key.pdf (left drawing)",
+ "rooms": [
+  {
+   "name": "Core",
+   "old_name": "Theater Sound Gallery",
+   "x": 5.243,
+   "z": 6.888,
+   "plan_dims": "33' x 44'",
+   "outline_xz": [
+    [
+     0.183,
+     0.183
+    ],
+    [
+     10.302,
+     0.183
+    ],
+    [
+     10.302,
+     13.594
+    ],
+    [
+     0.183,
+     13.594
+    ]
+   ]
+  },
+  {
+   "name": "Bad Space Gallery",
+   "old_name": "Bad Space Gallery",
+   "x": 15.21,
+   "z": 8.321,
+   "plan_dims": "31' x 38'",
+   "outline_xz": [
+    [
+     10.607,
+     3.17
+    ],
+    [
+     19.812,
+     3.17
+    ],
+    [
+     19.812,
+     13.472
+    ],
+    [
+     10.607,
+     13.472
+    ]
+   ]
+  },
+  {
+   "name": "Welcome Center",
+   "old_name": "Event Lobby",
+   "x": 25.512,
+   "z": 7.925,
+   "plan_dims": "34' x 37'",
+   "outline_xz": [
+    [
+     20.117,
+     2.377
+    ],
+    [
+     30.907,
+     2.377
+    ],
+    [
+     30.907,
+     13.472
+    ],
+    [
+     20.117,
+     13.472
+    ]
+   ]
+  },
+  {
+   "name": "Cyc Wall",
+   "old_name": "Cyc Wall",
+   "x": 36.393,
+   "z": 2.682,
+   "plan_dims": null,
+   "outline_xz": [
+    [
+     31.333,
+     0.183
+    ],
+    [
+     41.453,
+     0.183
+    ],
+    [
+     41.453,
+     5.182
+    ],
+    [
+     31.333,
+     5.182
+    ]
+   ]
+  },
+  {
+   "name": "Woodshop",
+   "old_name": "Fabrication Shop",
+   "x": 47.915,
+   "z": 8.108,
+   "plan_dims": null,
+   "outline_xz": [
+    [
+     42.916,
+     0.183
+    ],
+    [
+     52.913,
+     0.183
+    ],
+    [
+     52.913,
+     16.032
+    ],
+    [
+     42.916,
+     16.032
+    ]
+   ]
+  },
+  {
+   "name": "Departure Gallery",
+   "old_name": "Main Gallery",
+   "x": 35.093,
+   "z": 18.749,
+   "plan_dims": "36'/73' x 66'/103'",
+   "outline_xz": [
+    [
+     31.333,
+     5.182
+    ],
+    [
+     42.428,
+     5.182
+    ],
+    [
+     42.428,
+     31.516
+    ],
+    [
+     31.699,
+     31.516
+    ],
+    [
+     31.699,
+     27.371
+    ],
+    [
+     25.603,
+     27.371
+    ],
+    [
+     25.603,
+     13.472
+    ],
+    [
+     31.333,
+     13.472
+    ]
+   ]
+  },
+  {
+   "name": "Rain Room",
+   "old_name": "Rain Drops Gallery",
+   "x": 22.86,
+   "z": 19.568,
+   "plan_dims": "10'/16' x 30'/34'",
+   "outline_xz": [
+    [
+     20.117,
+     13.472
+    ],
+    [
+     25.603,
+     13.472
+    ],
+    [
+     25.603,
+     25.664
+    ],
+    [
+     20.117,
+     25.664
+    ]
+   ]
+  },
+  {
+   "name": "Stairs",
+   "old_name": "(locked stair in Rain Drops)",
+   "x": 21.34,
+   "z": 25.3,
+   "plan_dims": null
+  },
+  {
+   "name": "MAD Labs",
+   "old_name": "MAD Labs",
+   "x": 5.639,
+   "z": 22.738,
+   "plan_dims": "33'/37' x 59'",
+   "outline_xz": [
+    [
+     0.183,
+     13.838
+    ],
+    [
+     11.095,
+     13.838
+    ],
+    [
+     11.095,
+     31.638
+    ],
+    [
+     0.183,
+     31.638
+    ]
+   ]
+  },
+  {
+   "name": "JR Gallery",
+   "old_name": "MAD Labs Gallery",
+   "x": 14.539,
+   "z": 21.885,
+   "plan_dims": "27' x 56'",
+   "outline_xz": [
+    [
+     11.339,
+     15.667
+    ],
+    [
+     17.739,
+     15.667
+    ],
+    [
+     17.739,
+     28.103
+    ],
+    [
+     11.339,
+     28.103
+    ]
+   ]
+  },
+  {
+   "name": "Storage",
+   "old_name": "(south end of MAD Labs Gallery)",
+   "x": 14.539,
+   "z": 29.84,
+   "plan_dims": null,
+   "outline_xz": [
+    [
+     11.339,
+     28.103
+    ],
+    [
+     17.739,
+     28.103
+    ],
+    [
+     17.739,
+     31.577
+    ],
+    [
+     11.339,
+     31.577
+    ]
+   ]
+  },
+  {
+   "name": "Hallway",
+   "old_name": "Hallway Gallery (no name on new key)",
+   "x": 22.945,
+   "z": 26.689,
+   "plan_dims": null,
+   "outline_xz": [
+    [
+     17.922,
+     13.716
+    ],
+    [
+     19.995,
+     13.716
+    ],
+    [
+     19.995,
+     27.371
+    ],
+    [
+     31.699,
+     27.371
+    ],
+    [
+     31.699,
+     31.76
+    ],
+    [
+     17.922,
+     31.76
+    ]
+   ]
+  },
+  {
+   "name": "Women's",
+   "old_name": "Existing Women's",
+   "x": 11.83,
+   "z": 32.98,
+   "plan_dims": null
+  },
+  {
+   "name": "Men's",
+   "old_name": "Existing Men's",
+   "x": 14.39,
+   "z": 34.81,
+   "plan_dims": null
+  },
+  {
+   "name": "Green Room",
+   "old_name": "Green Room (no name on new key)",
+   "x": 14.387,
+   "z": 38.405,
+   "plan_dims": null,
+   "outline_xz": [
+    [
+     11.095,
+     35.784
+    ],
+    [
+     17.678,
+     35.784
+    ],
+    [
+     17.678,
+     41.026
+    ],
+    [
+     11.095,
+     41.026
+    ]
+   ]
+  },
+  {
+   "name": "MAD Offices",
+   "old_name": null,
+   "x": 2.713,
+   "z": 39.075,
+   "plan_dims": null,
+   "outline_xz": [
+    [
+     0.183,
+     37.125
+    ],
+    [
+     5.243,
+     37.125
+    ],
+    [
+     5.243,
+     41.026
+    ],
+    [
+     0.183,
+     41.026
+    ]
+   ]
+  },
+  {
+   "name": "Stone Gallery",
+   "old_name": "NFT Gallery",
+   "x": 23.043,
+   "z": 40.843,
+   "plan_dims": "26' x 53'",
+   "outline_xz": [
+    [
+     18.288,
+     32.126
+    ],
+    [
+     27.798,
+     32.126
+    ],
+    [
+     27.798,
+     49.56
+    ],
+    [
+     18.288,
+     49.56
+    ]
+   ]
+  },
+  {
+   "name": "DC Room",
+   "old_name": "DC Room",
+   "x": 32.065,
+   "z": 39.746,
+   "plan_dims": "26' x 23'",
+   "outline_xz": [
+    [
+     28.042,
+     35.662
+    ],
+    [
+     36.088,
+     35.662
+    ],
+    [
+     36.088,
+     43.83
+    ],
+    [
+     28.042,
+     43.83
+    ]
+   ]
+  },
+  {
+   "name": "Kitchen",
+   "old_name": "Break Room",
+   "x": 47.915,
+   "z": 21.397,
+   "plan_dims": null,
+   "outline_xz": [
+    [
+     42.916,
+     16.154
+    ],
+    [
+     52.913,
+     16.154
+    ],
+    [
+     52.913,
+     26.64
+    ],
+    [
+     42.916,
+     26.64
+    ]
+   ]
+  },
+  {
+   "name": "Men's Bath",
+   "old_name": "Men's Bath #1",
+   "x": 47.244,
+   "z": 27.341,
+   "plan_dims": null,
+   "outline_xz": [
+    [
+     44.501,
+     26.7
+    ],
+    [
+     49.987,
+     26.7
+    ],
+    [
+     49.987,
+     27.981
+    ],
+    [
+     44.501,
+     27.981
+    ]
+   ]
+  },
+  {
+   "name": "Women's Bath",
+   "old_name": "Women's Bath #1",
+   "x": 47.244,
+   "z": 30.114,
+   "plan_dims": null,
+   "outline_xz": [
+    [
+     44.501,
+     28.468
+    ],
+    [
+     49.987,
+     28.468
+    ],
+    [
+     49.987,
+     31.76
+    ],
+    [
+     44.501,
+     31.76
+    ]
+   ]
+  },
+  {
+   "name": "Stair (North)",
+   "old_name": "Stair (North)",
+   "x": 18.29,
+   "z": 1.04,
+   "plan_dims": null
+  },
+  {
+   "name": "Control Room",
+   "old_name": null,
+   "x": 15.0,
+   "z": 1.65,
+   "plan_dims": null
+  },
+  {
+   "name": "Control Room",
+   "old_name": null,
+   "x": 9.63,
+   "z": 12.5,
+   "plan_dims": null
+  },
+  {
+   "name": "Stair (East)",
+   "old_name": "Stair (East)",
+   "x": 51.69,
+   "z": 17.13,
+   "plan_dims": null
+  },
+  {
+   "name": "Existing Elevator",
+   "old_name": "Existing Elevator",
+   "x": 14.63,
+   "z": 12.86,
+   "plan_dims": null
+  },
+  {
+   "name": "MAD Yard",
+   "old_name": "Courtyard",
+   "x": 45.232,
+   "z": 40.782,
+   "plan_dims": "56' x 56'",
+   "outline_xz": [
+    [
+     36.332,
+     31.882
+    ],
+    [
+     54.132,
+     31.882
+    ],
+    [
+     54.132,
+     49.682
+    ],
+    [
+     36.332,
+     49.682
+    ]
+   ]
+  }
+ ]
+}

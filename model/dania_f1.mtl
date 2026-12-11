@@ -1,0 +1,10 @@
+newmtl wall
+Kd 0.92 0.92 0.90
+newmtl door
+Kd 0.85 0.45 0.20
+newmtl floor
+Kd 0.55 0.55 0.58
+newmtl courtyard
+Kd 0.45 0.62 0.40
+newmtl cyc
+Kd 0.98 0.98 0.98

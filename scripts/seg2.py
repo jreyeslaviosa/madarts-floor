@@ -1,0 +1,15 @@
+import cv2, numpy as np
+im=cv2.imread('/tmp/img-000.jpg',0)
+b=(im<140).astype(np.uint8)*255
+H=cv2.morphologyEx(b,cv2.MORPH_OPEN,np.ones((1,45),np.uint8))
+V=cv2.morphologyEx(b,cv2.MORPH_OPEN,np.ones((45,1),np.uint8))
+Hb=cv2.morphologyEx(H,cv2.MORPH_CLOSE,np.ones((26,1),np.uint8))
+Vb=cv2.morphologyEx(V,cv2.MORPH_CLOSE,np.ones((1,26),np.uint8))
+Hw=cv2.morphologyEx(Hb,cv2.MORPH_OPEN,np.ones((9,40),np.uint8))
+Vw=cv2.morphologyEx(Vb,cv2.MORPH_OPEN,np.ones((40,9),np.uint8))
+m=cv2.bitwise_or(Hw,Vw)
+cv2.imwrite('wallmask.png',m)
+vis=cv2.cvtColor((im//2+127).astype(np.uint8),cv2.COLOR_GRAY2BGR)
+vis[m>0]=(0,0,255)
+cv2.imwrite('visw.png',cv2.resize(vis[300:4550,2150:6750],None,fx=0.3,fy=0.3,interpolation=cv2.INTER_AREA))
+cv2.imwrite('visw_full.png',vis)
