@@ -29,8 +29,10 @@ button[aria-pressed=true]{background:var(--ink);color:#fff}
 #list.open{display:grid}
 #list button{text-align:left;border-radius:10px;font-weight:400;padding:0 12px}
 #list button.cur{color:var(--acc);font-weight:600}
+#lift{position:fixed;right:24px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;align-items:center;gap:4px;padding:5px;background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:999px;backdrop-filter:blur(8px)}
+#lift.on{display:flex}#lift button{width:44px;padding:0;font-size:18px;font-weight:400}#lift span{font-size:12px;color:var(--mute);padding:2px 0}
 #map{position:fixed;right:24px;bottom:24px;width:170px;height:auto;cursor:pointer;opacity:.95}
-@media (max-width:700px){#head{top:16px;left:18px}#map{display:none}#bar{bottom:16px}#list{bottom:78px}}
+@media (max-width:700px){#lift{right:12px}#head{top:16px;left:18px}#map{display:none}#bar{bottom:16px}#list{bottom:78px}}
 @media (prefers-reduced-motion:reduce){#hint{transition:none}}
 </style>
 </head>
@@ -42,6 +44,7 @@ button[aria-pressed=true]{background:var(--ink);color:#fff}
   <p id="hint">Click a room to step inside. Drag to orbit, scroll to zoom.</p>
 </div>
 <div id="list" role="menu" aria-label="Rooms"></div>
+<div id="lift" aria-label="Eye height"><button id="up" aria-label="Rise">↑</button><span id="hv">1.6 m</span><button id="dn" aria-label="Lower">↓</button></div>
 <div id="bar"><button id="ov" aria-pressed="true">Overview</button><button id="rb" aria-expanded="false">Rooms</button></div>
 <canvas id="map" width="340" height="318" aria-label="Floor map. Click to go there."></canvas>
 <script>/* three.js r128, MIT License, https://threejs.org */
@@ -141,7 +144,7 @@ function panO(dx,dy){const k=O.dist*0.0016,cs=Math.cos(O.yaw),sn=Math.sin(O.yaw)
 const eul=new THREE.Euler(0,0,0,'YXZ');
 const qOf=(yaw,pitch)=>new THREE.Quaternion().setFromEuler(eul.set(pitch,yaw,0,'YXZ'));
 
-let mode='over';const P={x:CX,z:CZ,yaw:Math.PI,pitch:-0.12};let anim=null;
+let mode='over';const P={x:CX,z:CZ,yaw:Math.PI,pitch:-0.12,h:EYE};const HMIN=0.3,HMAX=H-0.15;let anim=null;
 const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
 function animate(tp,tq,dur){anim={fp:cam.position.clone(),fq:cam.quaternion.clone(),tp,tq,t:0,dur};}
 const rc=new THREE.Raycaster();
@@ -168,12 +171,15 @@ function goRoom(r){
   const v=r.rect?viewpoint(r):{x:r.x,z:r.z,yaw:openYaw(r.x,r.z),pitch:-0.1};
   P.x=v.x;P.z=v.z;P.yaw=v.yaw;P.pitch=v.pitch;
   const dur=fromOver?1.8:Math.min(2.4,0.6+Math.hypot(cam.position.x-P.x,cam.position.z-P.z)/12);
-  setMode('walk');closeList();animate(new THREE.Vector3(P.x,EYE,P.z),qOf(P.yaw,P.pitch),dur);
+  P.h=EYE;setMode('walk');closeList();animate(new THREE.Vector3(P.x,EYE,P.z),qOf(P.yaw,P.pitch),dur);
 }
-function walkTo(x,z){const p={x,z};collide(p);const dist=Math.hypot(p.x-P.x,p.z-P.z);if(dist<0.2)return;P.x=p.x;P.z=p.z;animate(new THREE.Vector3(p.x,EYE,p.z),qOf(P.yaw,P.pitch),Math.min(3,0.5+dist/2.2));}
+function walkTo(x,z){const p={x,z};collide(p);const dist=Math.hypot(p.x-P.x,p.z-P.z);if(dist<0.2)return;P.x=p.x;P.z=p.z;animate(new THREE.Vector3(p.x,P.h,p.z),qOf(P.yaw,P.pitch),Math.min(3,0.5+dist/2.2));}
 const coarse=matchMedia('(pointer:coarse)').matches;
+const lift=document.getElementById('lift'),hv=document.getElementById('hv');let liftDir=0;
+for(const [id,d] of [['up',1],['dn',-1]]){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{liftDir=d;b.setPointerCapture(e.pointerId);});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{liftDir=0;});}
+function setH(h){P.h=Math.max(HMIN,Math.min(HMAX,h));}
 const ovb=document.getElementById('ov'),rb=document.getElementById('rb'),list=document.getElementById('list');
-function setMode(m){mode=m;ovb.setAttribute('aria-pressed',m==='over');hint.textContent=m==='over'?(coarse?'Tap a room to step inside. Drag to orbit, pinch to zoom, two fingers to pan.':'Click a room to step inside. Drag to orbit, scroll to zoom, right-drag to pan.'):'Drag to look around. Click the floor to walk.';}
+function setMode(m){mode=m;lift.classList.toggle('on',m==='walk');ovb.setAttribute('aria-pressed',m==='over');hint.textContent=m==='over'?(coarse?'Tap a room to step inside. Drag to orbit, pinch to zoom, two fingers to pan.':'Click a room to step inside. Drag to orbit, scroll to zoom, right-drag to pan.'):(coarse?'Drag to look around. Tap the floor to walk. Use ↑ ↓ to rise or lower.':'Drag to look around. Click the floor to walk. Scroll or ↑ ↓ to rise or lower.');}
 function toOverview(){const o=overviewPose();hover=null;setMode('over');closeList();animate(o.pos,o.q,1.6);}
 ovb.addEventListener('click',()=>{if(mode==='over'){resetO();}toOverview();});
 function closeList(){list.classList.remove('open');rb.setAttribute('aria-expanded','false');}
@@ -200,7 +206,7 @@ cv.addEventListener('pointermove',e=>{
   if(drag&&drag.id===e.pointerId){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6){drag.moved=true;cv.classList.add('drag');hover=null;}
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     if(drag.moved&&!anim){
-      if(mode==='walk'){P.yaw+=dx*0.004;P.pitch=Math.max(-1.2,Math.min(1.2,P.pitch+dy*0.004));}
+      if(mode==='walk'){P.yaw+=dx*0.004;P.pitch=Math.max(-1.5,Math.min(1.5,P.pitch+dy*0.004));}
       else if(drag.pan){panO(dx,dy);applyO();}
       else{O.yaw-=dx*0.005;O.el+=dy*0.004;applyO();}
     }
@@ -214,7 +220,7 @@ cv.addEventListener('pointerup',e=>{
   if(drag&&drag.id===e.pointerId&&!drag.moved&&e.button!==2){const p=floorHit(e.clientX,e.clientY);if(p){if(mode==='over'){const n=nearestRoom(p.x,p.z,8);goRoom(n||{x:p.x,z:p.z});hover=null;}else walkTo(p.x,p.z);}}
   if(drag&&drag.id===e.pointerId)drag=null;
 });
-cv.addEventListener('wheel',e=>{e.preventDefault();if(mode!=='over'||anim)return;
+cv.addEventListener('wheel',e=>{e.preventDefault();if(anim)return;if(mode==='walk'){setH(P.h-Math.max(-0.4,Math.min(0.4,e.deltaY*0.0025)));return;}
   const f=Math.exp(Math.max(-0.5,Math.min(0.5,e.deltaY*0.0015)));
   const p=floorHit(e.clientX,e.clientY);if(p&&f<1){O.tx+=(p.x-O.tx)*(1-f);O.tz+=(p.z-O.tz)*(1-f);}
   O.dist*=f;applyO();},{passive:false});
@@ -255,8 +261,10 @@ function frame(t){
   else if(mode==='walk'){
     let f=0,s=0;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyD)s+=1;if(keys.KeyA)s-=1;
     if(keys.ArrowLeft)P.yaw+=1.6*dt;if(keys.ArrowRight)P.yaw-=1.6*dt;
+    const lv=liftDir+(keys.KeyE||keys.PageUp?1:0)-(keys.KeyQ||keys.PageDown?1:0);if(lv)setH(P.h+lv*1.2*dt);
+    hv.textContent=P.h.toFixed(1)+' m';
     if(f||s){const sp=2.2*dt,fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);P.x+=(fx*f-fz*s)*sp;P.z+=(fz*f+fx*s)*sp;collide(P);ringAt(null);}
-    cam.position.set(P.x,EYE,P.z);cam.rotation.set(P.pitch,P.yaw,0,'YXZ');
+    cam.position.set(P.x,P.h,P.z);cam.rotation.set(P.pitch,P.yaw,0,'YXZ');
   }
   for(const T of floorText){const on=hover&&T.r===hover;T.mat.color.copy(on?acc:ink);T.m.visible=mode==='walk'||!MINOR.has(T.r.n);}
   for(const T of tints){T.mat.color.copy(T.base);if(hover&&T.r===hover)T.mat.color.lerp(acc,0.18);}

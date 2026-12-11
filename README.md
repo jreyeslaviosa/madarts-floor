@@ -2,7 +2,7 @@
 
 A 3D model and a walkable web viewer of the ground floor of MAD Arts Dania. Both were traced from the dimensioned exhibit plan (sheet MK2a, 1/8" = 1'-0").
 
-Open `index.html` in any browser. It's a single file that works offline. Start in the overview and click a room to step inside. In the overview, drag to orbit, scroll to zoom and right-drag to pan. Inside a room, drag to look around and click the floor to walk there.
+Open `index.html` in any browser. It's a single file that works offline. Start in the overview and click a room to step inside. In the overview, drag to orbit, scroll to zoom and right-drag to pan. Inside a room, drag to look around and click the floor to walk there. Scroll, Q/E or the ↑ ↓ buttons raise and lower your eye height.
 
 ## Contents
 
