@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MAD Arts Dania walkthrough</title>
-<meta name="claude:search" content="A minimal 3D walkthrough of a two-storey building, traced from dimensioned floor plans, with each room's name, size and ceiling height lettered on its floor like gallery signage. Switch floors, fly over each floor, see both floors stacked in an exploded isometric view, or click a room to glide inside at eye height and look around.">
+<meta name="claude:search" content="A minimal 3D walkthrough of a two-storey building, traced from dimensioned floor plans, with each room's name, size and ceiling height lettered on its floor like gallery signage. Switch floors, fly over each floor, see both floors stacked in an exploded isometric view, or click a room to glide inside at eye height and look around. A downloads panel produces measured PDF drawings of each room, with wall lengths, size, area and ceiling height.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -25,16 +25,18 @@ button:hover{background:#ecebe6}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button[aria-pressed=true]{background:var(--ink);color:#fff}
 #bar [data-v][aria-pressed=true]{background:#e8e5de;color:var(--ink)}
-#list{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);width:min(600px,calc(100vw - 32px));background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px;display:none;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:2px;max-height:56vh;overflow-y:auto}
-#list.open{display:grid}
-#list h3{grid-column:1/-1;font-size:12px;font-weight:400;color:var(--mute);margin:8px 12px 2px}
-#list button{text-align:left;border-radius:10px;font-weight:400;padding:0 12px}
+#list,#dl{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);width:min(600px,calc(100vw - 32px));background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px;display:none;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:2px;max-height:56vh;overflow-y:auto}
+#list.open,#dl.open{display:grid}
+#list h3,#dl h3{grid-column:1/-1;font-size:12px;font-weight:400;color:var(--mute);margin:8px 12px 2px}
+#list button,#dl button{text-align:left;border-radius:10px;font-weight:400;padding:0 12px}
 #list button.cur{color:var(--acc);font-weight:600}
+#dl p{grid-column:1/-1;font-size:13px;color:var(--mute);margin:6px 12px 4px}#dl .all{grid-column:1/-1;font-weight:600;background:#f2f0eb}#dl .all:hover{background:#e8e5de}#dl [aria-busy=true]{opacity:.5}
+#bar .s{display:none}
 #lift{position:fixed;right:24px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;align-items:center;gap:4px;padding:5px;background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:999px;backdrop-filter:blur(8px)}
 #lift.on{display:flex}#lift button{width:44px;padding:0;font-size:18px;font-weight:400}#lift span{font-size:12px;color:var(--mute);padding:2px 0}
 #map{position:fixed;right:24px;bottom:24px;width:170px;height:auto;cursor:pointer;opacity:.95}
 #map.off{display:none}
-@media (max-width:700px){#lift{right:12px}#head{top:16px;left:18px}#map{display:none}#bar{bottom:16px}#list{bottom:78px}button{padding:0 9px;font-size:13px}#bar i{margin:8px 1px}}
+@media (max-width:700px){#lift{right:12px}#head{top:16px;left:18px}#map{display:none}#bar{bottom:16px}#list,#dl{bottom:78px}#bar .l{display:none}#bar .s{display:inline}button{padding:0 9px;font-size:13px}#bar i{margin:8px 1px}}
 </style>
 </head>
 <body>
@@ -45,8 +47,9 @@ button[aria-pressed=true]{background:var(--ink);color:#fff}
   <p id="hint">Click a room to step inside. Drag to orbit, scroll to zoom.</p>
 </div>
 <div id="list" role="menu" aria-label="Rooms"></div>
+<div id="dl" aria-label="Downloads"></div>
 <div id="lift" aria-label="Eye height"><button id="up" aria-label="Rise" title="Rise (E)">↑</button><span id="hv">1.6 m</span><button id="dn" aria-label="Lower" title="Lower (Q)">↓</button></div>
-<div id="bar"><button id="ov">Overview</button><i></i><button data-v="0">Floor 1</button><button data-v="1">Floor 2</button><button data-v="iso">Both</button><i></i><button id="rb" aria-expanded="false">Rooms</button></div>
+<div id="bar"><button id="ov">Overview</button><i></i><button data-v="0">Floor 1</button><button data-v="1">Floor 2</button><button data-v="iso">Both</button><i></i><button id="rb" aria-expanded="false">Rooms</button><button id="db" aria-expanded="false"><span class="l">Downloads</span><span class="s">PDF</span></button></div>
 <canvas id="map" width="340" height="318" aria-label="Floor map. Click to go there."></canvas>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -199,12 +202,157 @@ const ovb=document.getElementById('ov');
 ovb.addEventListener('click',()=>{if(mode==='iso'){resetIso();const o=overviewPose();animate(o.pos,o.q,1.2);}else toOverview(cur,mode==='over');});
 views.forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;if(v==='iso')toIso();else toOverview(+v,mode==='over'&&+v===cur);}));
 function closeList(){list.classList.remove('open');rb.setAttribute('aria-expanded','false');}
-rb.addEventListener('click',()=>{const o=!list.classList.contains('open');list.classList.toggle('open',o);rb.setAttribute('aria-expanded',o);});
+rb.addEventListener('click',()=>{const o=!list.classList.contains('open');closeDl();list.classList.toggle('open',o);rb.setAttribute('aria-expanded',o);});
 let btns=[];
 function buildList(){list.textContent='';btns=[];const fs=mode==='iso'?[0,1]:[cur];
   for(const fi of fs){const F=FL[fi];if(fs.length>1){const h=document.createElement('h3');h.textContent=F.name;list.appendChild(h);}
     for(const n of F.order){const r=F.rooms.find(q=>q.n===n);if(!r)continue;const b=document.createElement('button');b.textContent=n;b.setAttribute('role','menuitem');b.addEventListener('click',()=>goRoom(r));list.appendChild(b);btns.push([b,r]);}}}
-addEventListener('keydown',e=>{if(e.code==='Escape'){if(list.classList.contains('open'))closeList();else if(mode==='walk')toOverview(cur,false);}});
+addEventListener('keydown',e=>{if(e.code==='Escape'){if(dlp.classList.contains('open'))closeDl();else if(list.classList.contains('open'))closeList();else if(mode==='walk')toOverview(cur,false);}});
+
+// ---- PDF room drawings (generated in the page, no library) ----
+const PDF=(()=>{
+const PW=842,PH=595,INKC='#141414',MUTE='#77746d';
+const WIN={'–':0x96,'—':0x97,'’':0x92,'‘':0x91,'“':0x93,'”':0x94,'·':0xB7,'×':0xD7,'²':0xB2,'°':0xB0,'•':0x95};
+function enc(s){let o='';for(const ch of s){const c=ch.codePointAt(0);const b=WIN[ch]!==undefined?WIN[ch]:(c<256?c:63);const t=String.fromCharCode(b);o+=(t==='('||t===')'||t==='\\')?'\\'+t:t;}return o;}
+const mc=document.createElement('canvas').getContext('2d');
+function tw(s,size,bold){mc.font=(bold?'bold ':'')+'100px Helvetica, Arial, sans-serif';return mc.measureText(s).width/100*size;}
+const f=n=>(Math.round(n*100)/100).toString();
+function rgb(hex){const n=parseInt(hex.slice(1),16);return [(n>>16)/255,(n>>8&255)/255,(n&255)/255].map(x=>x.toFixed(3)).join(' ');}
+class Doc{
+  constructor(){this.pages=[];}
+  page(){this.c=[];this.pages.push(this.c);return this;}
+  o(s){this.c.push(s);return this;}
+  fill(hex){return this.o(rgb(hex)+' rg');}
+  stroke(hex){return this.o(rgb(hex)+' RG');}
+  lw(w){return this.o(w+' w');}
+  dash(a){return this.o(a?'['+a.join(' ')+'] 0 d':'[] 0 d');}
+  path(pts,close){this.o(pts.map((p,i)=>f(p[0])+' '+f(p[1])+(i?' l':' m')).join(' ')+(close?' h':''));return this;}
+  line(a,b){return this.path([a,b]).o('S');}
+  text(s,x,y,size,opt={}){const bold=!!opt.bold,rot=opt.rot||0;const w=tw(s,size,bold);const dx=opt.align==='center'?-w/2:opt.align==='right'?-w:0;
+    const c=Math.cos(rot),sn=Math.sin(rot);this.fill(opt.color||INKC);
+    return this.o(`BT /${bold?'F2':'F1'} ${size} Tf ${c.toFixed(4)} ${sn.toFixed(4)} ${(-sn).toFixed(4)} ${c.toFixed(4)} ${f(x+dx*c)} ${f(y+dx*sn)} Tm (${enc(s)}) Tj ET`);}
+  wrap(s,x,y,size,maxW,lead,opt){const words=s.split(' ');let ln='';for(const w of words){const t=ln?ln+' '+w:w;if(tw(t,size)>maxW&&ln){this.text(ln,x,y,size,opt);y-=lead;ln=w;}else ln=t;}if(ln)this.text(ln,x,y,size,opt);return y-lead;}
+  bytes(title){const objs=[];const add=s=>{objs.push(s);return objs.length;};
+    add('<< /Type /Catalog /Pages 2 0 R >>');add('');
+    add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    add(`<< /Title (${enc(title)}) /Producer (MAD Arts Dania walkthrough) >>`);
+    const kids=[];
+    for(const p of this.pages){const s=p.join('\n');const ci=add(`<< /Length ${s.length} >>\nstream\n${s}\nendstream`);
+      kids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${ci} 0 R >>`)+' 0 R');}
+    objs[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
+    let out='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';const offs=[];
+    objs.forEach((o,i)=>{offs.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`;});
+    const x=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('');
+    out+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${x}\n%%EOF\n`;
+    const b=new Uint8Array(out.length);for(let i=0;i<out.length;i++)b[i]=out.charCodeAt(i)&255;return b;}
+}
+const ftin=m=>{let i=Math.round(m/0.0254);const ft=Math.floor(i/12);i-=ft*12;return i?`${ft}' ${i}"`:`${ft}'`;};
+const bb=poly=>{let a=[1e9,1e9,-1e9,-1e9];for(const [x,z] of poly){a[0]=Math.min(a[0],x);a[1]=Math.min(a[1],z);a[2]=Math.max(a[2],x);a[3]=Math.max(a[3],z);}return a;};
+const A={x0:262,y0:52,x1:806,y1:559};
+function pickScale(w,d,extra,list){for(const s of list){const k=72/0.0254/s;if(w*k+extra<=A.x1-A.x0&&d*k+extra<=A.y1-A.y0)return s;}return list[list.length-1];}
+function drawPlan(doc,F,box,k,P,focus){
+  const [vx0,vz0,vx1,vz1]=box;
+  doc.o('q').o(`${A.x0} ${A.y0} ${A.x1-A.x0} ${A.y1-A.y0} re W n`);
+  for(const r of F.rooms){if(!r.poly)continue;const me=r===focus;if(focus&&!me)continue;doc.fill(r.c||'#eeeeee').path(r.poly.map(p=>P(...p)),true).o('f');}
+  doc.fill('#2b2b2b');
+  for(const poly of F.walls){const b=bb(poly[0]);if(b[2]<vx0||b[0]>vx1||b[3]<vz0||b[1]>vz1)continue;for(const ring of poly)doc.path(ring.map(p=>P(...p)),true);doc.o('f*');}
+  for(const r of F.rooms){if(!r.poly||r===focus)continue;const c=r.rect;const x=(c[0]+c[2])/2,z=(c[1]+c[3])/2;if(x<vx0||x>vx1||z<vz0||z>vz1)continue;const [px,py]=P(x,z);
+    const sz=focus?7:Math.max(5,Math.min(9,Math.sqrt((c[2]-c[0])*(c[3]-c[1]))*k*0.09));doc.text(r.n,px,py-sz/3,sz,{align:'center',color:focus?'#9a978f':INKC,bold:!focus});}
+  doc.o('Q');
+}
+function north(doc){const x=A.x1-14,y=A.y1-30;doc.fill(INKC).path([[x,y+22],[x-5,y+6],[x,y+9],[x+5,y+6]],true).o('f');doc.text('N',x,y-4,8,{align:'center',bold:true});}
+function scaleBar(doc,k,s){const opts=[1,2,5,10,20];const len=opts.find(m=>m*k>=70)||20;const x=A.x0,y=A.y0-26,L=len*k;
+  doc.lw(0.6).stroke(INKC).dash(null);doc.fill(INKC).o(`${f(x)} ${y} ${f(L/2)} 3 re f`);doc.o(`${f(x)} ${y} ${f(L)} 3 re S`);
+  doc.text('0',x,y-9,7,{align:'center',color:MUTE});doc.text(len+' m',x+L,y-9,7,{align:'center',color:MUTE});
+  doc.text(`Scale 1:${s} on A4 landscape`,x+L+28,y,7,{color:MUTE});}
+function dim(doc,a,b,n,off,label){ // a,b paper pts; n unit outward normal (paper)
+  const A1=[a[0]+n[0]*off,a[1]+n[1]*off],B1=[b[0]+n[0]*off,b[1]+n[1]*off];
+  doc.lw(0.35).stroke('#55534e').dash(null);
+  doc.line([a[0]+n[0]*3,a[1]+n[1]*3],[A1[0]+n[0]*3,A1[1]+n[1]*3]).line([b[0]+n[0]*3,b[1]+n[1]*3],[B1[0]+n[0]*3,B1[1]+n[1]*3]).line(A1,B1);
+  let ux=B1[0]-A1[0],uy=B1[1]-A1[1];const L=Math.hypot(ux,uy);ux/=L;uy/=L;
+  const t=(p)=>{const s=3;doc.lw(0.7).line([p[0]-(ux+n[0])*s*0.7,p[1]-(uy+n[1])*s*0.7],[p[0]+(ux+n[0])*s*0.7,p[1]+(uy+n[1])*s*0.7]);};t(A1);t(B1);
+  let rot=Math.atan2(uy,ux);if(rot>Math.PI/2+0.01)rot-=Math.PI;if(rot<-Math.PI/2+0.01)rot+=Math.PI;
+  const upx=-Math.sin(rot),upy=Math.cos(rot);const mx=(A1[0]+B1[0])/2+upx*2.5,my=(A1[1]+B1[1])/2+upy*2.5;
+  const size=tw(label,6.5)>L-6?5.5:6.5;const lw=tw(label,size),c=Math.cos(rot),s=Math.sin(rot);
+  doc.o(`q ${c.toFixed(4)} ${s.toFixed(4)} ${(-s).toFixed(4)} ${c.toFixed(4)} ${f(mx)} ${f(my)} cm 1 1 1 rg ${f(-lw/2-2)} -1.8 ${f(lw+4)} ${f(size+2.4)} re f Q`);doc.text(label,mx,my,size,{align:'center',rot});
+}
+function info(doc,F,title,rows,notes){
+  doc.text('MAD Arts Dania  ·  '+F.name,36,PH-44,9,{color:MUTE});
+  let y=PH-74;const big=tw(title,22,true)>210?16:22;doc.text(title,36,y,big,{bold:true});y-=30;
+  doc.lw(0.4).stroke('#d9d5cc').line([36,y+12],[230,y+12]);
+  for(const [k,v] of rows){if(!v)continue;doc.text(k,36,y,7.5,{color:MUTE});y-=11;for(const ln of [].concat(v)){y=doc.wrap(ln,36,y,10,194,13);}y-=8;}
+  y=Math.min(y,150);let ny=120;for(const n of notes){ny=doc.wrap(n,36,ny,7,194,9,{color:MUTE})-3;}
+  doc.lw(0.4).stroke('#d9d5cc').line([246,40],[246,PH-40]);
+}
+const isF2=F=>F.name==='Floor 2';
+function notes(F){const n=['Wall lengths and sizes are measured from the traced plan outline and are approximate (about ±0.15 m). Check on site before building anything to fit.'];
+  if(isF2(F))n.push('Floor 2 has no reliable scale on its drawing. It was scaled to match floor 1, so treat its dimensions as approximate.');
+  n.push('Generated '+new Date().toLocaleDateString()+' from the MAD Arts Dania walkthrough.');return n;}
+function roomPage(doc,F,r){
+  doc.page();
+  const [x0,z0,x1,z1]=bb(r.poly),w=x1-x0,d=z1-z0;
+  const s=pickScale(w,d,130,[50,75,100,125,150,200,250,300,400]);const k=72/0.0254/s;
+  const cx=(x0+x1)/2,cz=(z0+z1)/2,ax=(A.x0+A.x1)/2,ay=(A.y0+A.y1)/2+4;
+  const P=(x,z)=>[ax+(x-cx)*k,ay-(z-cz)*k];
+  const box=[cx-(A.x1-A.x0)/2/k,cz-(A.y1-A.y0)/2/k,cx+(A.x1-A.x0)/2/k,cz+(A.y1-A.y0)/2/k];
+  drawPlan(doc,F,box,k,P,r);
+  doc.lw(0.8).stroke('#2a3cff').dash([3,2]).path(r.poly.map(p=>P(...p)),true).o('S').dash(null);
+  // edge dimensions
+  const pts=r.poly;let sa=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];sa+=a[0]*b[1]-b[0]*a[1];}
+  for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<0.6)continue;
+    const pa=P(...a),pb=P(...b);let nx=pb[1]-pa[1],ny=-(pb[0]-pa[0]);const nl=Math.hypot(nx,ny);nx/=nl;ny/=nl;
+    // outward: in paper coords y is flipped, so orientation flips too
+    if(sa>0){nx=-nx;ny=-ny;}
+    dim(doc,pa,pb,[nx,ny],18,`${f(L)} m  ·  ${ftin(L)}`);}
+  if(pts.length>4){dim(doc,P(x0,z0),P(x1,z0),[0,1],40,`${f(w)} m  ·  ${ftin(w)} overall`);dim(doc,P(x0,z0),P(x0,z1),[-1,0],40,`${f(d)} m  ·  ${ftin(d)} overall`);}
+  north(doc);scaleBar(doc,k,s);
+  let area=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];area+=a[0]*b[1]-b[0]*a[1];}area=Math.abs(area)/2;
+  const ceil=F.ceil(r);
+  info(doc,F,r.n,[
+    ['Overall size',[`${f(w)} × ${f(d)} m`,`${ftin(w)} × ${ftin(d)}`]],
+    ['Floor area',`${Math.round(area)} m²  ·  ${Math.round(area*10.7639)} ft²`],
+    ['On the original plan',F.dims[r.n]?F.dims[r.n].replace(/\s+·\s+/,'  ·  '):''],
+    ['Ceiling height',ceil?ceil.replace(/^Ceiling\s*/,''):(r.n==='MAD Yard'?'Open air':(isF2(F)?'Not on the drawing (walls modelled at 3.0 m, assumed)':''))],
+  ],notes(F));
+}
+function floorPage(doc,F){
+  doc.page();
+  const [x0,z0,x1,z1]=bb(F.floor[0][0]),w=x1-x0,d=z1-z0;
+  const s=pickScale(w,d,20,[200,250,300,400,500]);const k=72/0.0254/s;
+  const cx=(x0+x1)/2,cz=(z0+z1)/2,ax=(A.x0+A.x1)/2,ay=(A.y0+A.y1)/2;
+  const P=(x,z)=>[ax+(x-cx)*k,ay-(z-cz)*k];
+  drawPlan(doc,F,[x0-5,z0-5,x1+5,z1+5],k,P,null);
+  north(doc);scaleBar(doc,k,s);
+  const n=F.rooms.filter(r=>r.poly).length;
+  info(doc,F,F.name+' plan',[['Rooms',`${n} rooms, one page each after this one`],['Overall',`${f(w)} × ${f(d)} m  ·  ${ftin(w)} × ${ftin(d)}`],
+    ['Ceiling',isF2(F)?'Only Akiko and Limbic have heights on the drawing':'3.5 m  ·  11\' 6" throughout']],notes(F));
+}
+const rooms=F=>{const L=F.rooms.filter(r=>r.poly);const o=F.order||[];return L.slice().sort((a,b)=>{const ia=o.indexOf(a.n),ib=o.indexOf(b.n);return (ia<0?99:ia)-(ib<0?99:ib);});};
+const slug=s=>s.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function one(F,r){const d=new Doc();roomPage(d,F,r);return {filename:`MAD-Arts-Dania_${F.name.replace(' ','')}_${slug(r.n)}.pdf`,data:d.bytes(`${r.n}, MAD Arts Dania ${F.name}`)};}
+function all(FL){const d=new Doc();for(const F of FL){floorPage(d,F);for(const r of rooms(F))roomPage(d,F,r);}return {filename:'MAD-Arts-Dania_all-rooms.pdf',data:d.bytes('MAD Arts Dania, all rooms')};}
+return {one,all,rooms};
+})();
+let dlNS;
+async function saveFile(file){
+  if(window.claude&&window.claude.use){try{if(dlNS===undefined)dlNS=await window.claude.use('downloads');}catch(e){dlNS=null;}
+    if(dlNS){try{await dlNS.save(file);return 'saved';}catch(e){return e&&e.code||'error';}}}
+  try{const u=URL.createObjectURL(new Blob([file.data],{type:'application/pdf'}));const a=document.createElement('a');a.href=u;a.download=file.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return 'saved';}catch(e){return 'error';}
+}
+
+const db=document.getElementById('db'),dlp=document.getElementById('dl');
+function closeDl(){dlp.classList.remove('open');db.setAttribute('aria-expanded','false');}
+function buildDl(){dlp.textContent='';const p=document.createElement('p');p.textContent='Measured drawings of each room as PDF: wall lengths, overall size in m and ft, area and ceiling height.';dlp.appendChild(p);
+  const st=document.createElement('p');
+  const mk=(label,cls,fn)=>{const b=document.createElement('button');b.textContent=label;if(cls)b.className=cls;b.addEventListener('click',async()=>{b.setAttribute('aria-busy','true');st.textContent='Preparing '+label+'…';
+      await new Promise(r=>setTimeout(r,20));let res;try{res=await saveFile(fn());}catch(e){res='error';}b.removeAttribute('aria-busy');
+      st.textContent=res==='saved'?'':res==='declined'?'Download cancelled.':res==='rate_limited'?'One moment, then try again.':'This view could not save the file. Open the page in a browser to download.';});dlp.appendChild(b);};
+  mk('All rooms, one PDF','all',()=>PDF.all(FL));
+  FL.forEach(F=>{const h=document.createElement('h3');h.textContent=F.name;dlp.appendChild(h);for(const r of PDF.rooms(F))mk(r.n,'',()=>PDF.one(F,r));});
+  dlp.appendChild(st);}
+buildDl();
+db.addEventListener('click',()=>{const o=!dlp.classList.contains('open');closeList();dlp.classList.toggle('open',o);db.setAttribute('aria-expanded',o);});
 
 function roomAt(F,x,z){return F.rooms.find(r=>r.poly&&inPoly(x,z,r.poly))||null;}
 function nearestRoom(F,x,z,maxD){const inside=roomAt(F,x,z);if(inside)return inside;let best=null,bd=1e9;for(const r of F.rooms){if(F.minor.has(r.n))continue;const d=Math.hypot(r.x-x,r.z-z);if(d<bd){bd=d;best=r;}}return bd<maxD?best:null;}

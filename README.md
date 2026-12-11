@@ -4,11 +4,14 @@ A 3D model and a walkable web viewer of MAD Arts Dania. Floor 1 was traced from 
 
 Open `index.html` in any browser. It's a single file that works offline. The menu at the bottom has Overview, which returns to the overview from anywhere, and switches between Floor 1, Floor 2 and Both, an exploded view with both floors stacked. Start in the overview and click a room to step inside. In the overview, drag to orbit, scroll to zoom and right-drag to pan. Inside a room, drag to look around and click the floor to walk there. Scroll, Q / E or the side buttons raise and lower your eye height, and Esc returns to the overview.
 
+The Downloads button (PDF on phones) makes a measured PDF drawing of any room, or one PDF with a plan of each floor followed by every room. Each drawing shows wall lengths in m and ft, overall size, area, ceiling height, a scale bar and north arrow. The PDFs are generated in the page, so this works offline too.
+
 ## Contents
 
 | Path | What it is |
 | --- | --- |
 | `index.html` | The self-contained walkthrough, with three.js r128 and the Archivo font inlined |
+| `drawings/MAD-Arts-Dania_all-rooms.pdf` | A pre-made copy of the all-rooms PDF |
 | `model/dania_f1.obj` and `.mtl` | The model: walls, overhead doors, floor, yard and the curved cyc cove |
 | `model/dania_f1_rooms.json` | Room names (new and old), centres, outlines and plan dimensions |
 | `viewer/template.html`, `data.json`, `data_f2.json` | The viewer source. `__DATA__` in the template is replaced by `{"floors": [data.json, data_f2.json]}` |
