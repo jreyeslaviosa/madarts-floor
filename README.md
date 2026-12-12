@@ -2,7 +2,7 @@
 
 A 3D model and a walkable web viewer of MAD Arts Dania. Floor 1 was traced from the dimensioned exhibit plan (sheet MK2a, 1/8" = 1'-0"). Floor 2 was traced from the right-hand drawing of the room name key.
 
-Open `index.html` in any browser. It's a single file that works offline. The menu at the bottom has Overview, which returns to the overview from anywhere, and switches between Floor 1, Floor 2 and Both, an exploded view with both floors stacked. Start in the overview and click a room to step inside. In the overview, drag to orbit, scroll to zoom and right-drag to pan. Inside a room, drag to look around and click the floor to walk there. Scroll, Q / E or the side buttons raise and lower your eye height, and Esc returns to the overview.
+Open `index.html` in any browser. It's a single file that works offline. The menu at the bottom has Overview, which returns to the overview from anywhere, and switches between Floor 1, Floor 2 and Both, an exploded view with both floors stacked. Start in the overview and click a room to step inside. In the overview, drag to orbit, scroll to zoom and right-drag to pan. Inside a room, drag to look around and click the floor to walk there. On phones and tablets a joystick appears for walking, and pinching raises or lowers your eye height. Scroll, Q / E or the side buttons raise and lower your eye height, and Esc returns to the overview.
 
 The Downloads button (PDF on phones) makes a measured PDF drawing of any room, or one PDF with a plan of each floor followed by every room. Each drawing shows wall lengths in m and ft, overall size, area, ceiling height, a scale bar and north arrow. The PDFs are generated in the page, so this works offline too.
 
